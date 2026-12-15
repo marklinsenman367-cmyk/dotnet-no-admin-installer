@@ -5,6 +5,10 @@ set "TARGET=%USERPROFILE%\dotnet"
 set "FOUND=0"
 set "SUCCEEDED=0"
 set "FAILED=0"
+set "DOWNLOADS_DIR=%USERPROFILE%\Downloads"
+set "DESKTOP_DIR=%USERPROFILE%\Desktop"
+set "SCRIPT_DIR=%~dp0"
+if "%SCRIPT_DIR:~-1%"=="\" set "SCRIPT_DIR=%SCRIPT_DIR:~0,-1%"
 
 echo ==========================================
 echo   .NET Auto-Installer (Ohne Admin)
@@ -29,17 +33,17 @@ if not exist "%TARGET%" (
     )
 )
 
-call :scan_dir "%USERPROFILE%\Downloads"
-call :scan_dir "%USERPROFILE%\Desktop"
-call :scan_dir "%~dp0"
+call :scan_dir "%DOWNLOADS_DIR%"
+call :scan_dir "%DESKTOP_DIR%"
+if /i not "%SCRIPT_DIR%"=="%DOWNLOADS_DIR%" if /i not "%SCRIPT_DIR%"=="%DESKTOP_DIR%" call :scan_dir "%SCRIPT_DIR%"
 
 if "%FOUND%"=="0" (
     echo.
     echo FEHLER: Keine .NET ZIP-Dateien gefunden!
     echo Gepruefte Ordner:
-    echo   - %USERPROFILE%\Downloads
-    echo   - %USERPROFILE%\Desktop
-    echo   - %~dp0
+    echo   - %DOWNLOADS_DIR%
+    echo   - %DESKTOP_DIR%
+    echo   - %SCRIPT_DIR%
     echo Lege die offiziellen .NET ZIPs dort ab und starte neu.
     pause
     exit /b 1
@@ -48,6 +52,14 @@ if "%FOUND%"=="0" (
 if "%SUCCEEDED%"=="0" (
     echo.
     echo FEHLER: Keine der %FOUND% gefundenen ZIP-Datei(en) konnte entpackt werden.
+    pause
+    exit /b 1
+)
+
+if not exist "%TARGET%\dotnet.exe" (
+    echo.
+    echo FEHLER: Nach dem Entpacken wurde %TARGET%\dotnet.exe nicht gefunden.
+    echo Pruefe, ob die ZIP-Dateien gueltige .NET-Archive fuer Windows sind.
     pause
     exit /b 1
 )
@@ -66,14 +78,10 @@ set "PATH=%TARGET%;%PATH%"
 
 echo.
 echo Installierte Runtimes:
-if exist "%TARGET%\dotnet.exe" (
-    "%TARGET%\dotnet.exe" --list-runtimes
-    echo.
-    echo Installierte SDKs:
-    "%TARGET%\dotnet.exe" --list-sdks
-) else (
-    echo Hinweis: dotnet.exe nicht gefunden.
-)
+"%TARGET%\dotnet.exe" --list-runtimes
+echo.
+echo Installierte SDKs:
+"%TARGET%\dotnet.exe" --list-sdks
 
 echo.
 if not "%FAILED%"=="0" (

@@ -21,4 +21,4 @@ Es prüft jeweils die oberste Ordnerebene von `Downloads`, `Desktop` und dem Ord
 4. Es setzt `DOTNET_ROOT` und ergänzt den benutzerspezifischen `PATH`, ohne den bestehenden PATH mit `setx` neu zu schreiben. Für die aktuelle Skriptsitzung werden die Umgebungsvariablen ebenfalls angepasst.
 5. Falls `%USERPROFILE%\dotnet\dotnet.exe` vorhanden ist, zeigt das Skript die installierten Runtimes (`--list-runtimes`) und SDKs (`--list-sdks`) an.
 
-Das Skript meldet Entpackfehler und gibt bei fehlgeschlagenen Archiven einen Fehlercode zurück. Schließe gegebenenfalls laufende Anwendungen, die Dateien im Zielordner verwenden, und starte das Skript erneut. Neue Programme übernehmen die dauerhaft gesetzten Umgebungsvariablen möglicherweise erst nach erneutem Anmelden.
+Das Skript meldet Entpackfehler und gibt bei fehlgeschlagenen Archiven einen Fehlercode zurück. Es prüft außerdem, ob nach dem Entpacken `dotnet.exe` vorhanden ist. Schließe gegebenenfalls laufende Anwendungen, die Dateien im Zielordner verwenden, und starte das Skript erneut. Neue Programme übernehmen die dauerhaft gesetzten Umgebungsvariablen möglicherweise erst nach erneutem Anmelden.
