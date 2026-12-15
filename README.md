@@ -1,23 +1,24 @@
-# .NET No-Admin Installer (`dotnet-no-admin-installer`)
+# .NET Auto-Installer (ohne Administratorrechte)
 
-An interactive Windows batch script (`dotnet9023x64noadmininstallation.bat`) to set up .NET runtimes (`win-x64`) in user space (`%USERPROFILE%\dotnet`) **without administrator privileges**—ideal for restricted or managed PCs (such as school or locked-down workstations).
+`dotnet-auto-noadmin.bat` ist ein Windows-Batchskript, das bereits heruntergeladene .NET-ZIP-Archive automatisch im Benutzerverzeichnis `%USERPROFILE%\dotnet` entpackt. Es benötigt keine Administratorrechte.
 
-## Key Features
-- **Interactive Version & Runtime Selection:** Choose your target .NET version at startup (defaults to `9.0.23`) and pick which runtime to configure:
-  - `[1]` **Windows Desktop Runtime** (recommended for desktop apps such as Lively Wallpaper)
-  - `[2]` **Base .NET Runtime** (`dotnet-runtime`)
-  - `[3]` **Both Runtimes** (Core + Windows Desktop)
-- **Automatic ZIP File Finder:** Scans common folders (`Downloads`, `Desktop`, `Documents`, the script directory, and `AppData\Local\Temp`) for matching `dotnet-runtime-*-win-x64.zip` and `windowsdesktop-runtime-*-win-x64.zip` archives, with a fallback match if an exact version number isn't found.
-- **No-Admin Environment Setup:** Extracts archives via `tar` into `%USERPROFILE%\dotnet`, persists `DOTNET_ROOT` and updates user `PATH` via `setx`, activates them in the current session, and verifies installed runtimes with `dotnet.exe --list-runtimes`.
+## Unterstützte Archive
 
-## Requirements
-1. Download the official `.zip` runtime archive(s) for `win-x64` from Microsoft (for example `dotnet-runtime-9.0.23-win-x64.zip` and/or `windowsdesktop-runtime-9.0.23-win-x64.zip`).
-2. Place the `.zip` file(s) in `Downloads`, `Desktop`, `Documents`, `AppData\Local\Temp`, or next to `dotnet9023x64noadmininstallation.bat`.
-3. Close any running application that might hold `.dll` files open in `%USERPROFILE%\dotnet` before re-running.
+Das Skript sucht nach folgenden ZIP-Dateien:
 
-## Usage
-1. Run `dotnet9023x64noadmininstallation.bat` from Command Prompt or PowerShell (`.\dotnet9023x64noadmininstallation.bat`).
-2. Enter the desired .NET version (or press `Enter` for `9.0.23`) and select `[1]`, `[2]`, or `[3]`.
-3. Wait for extraction, environment variable configuration, and the `dotnet.exe --list-runtimes` verification output.
+- `dotnet-runtime-*.zip` — .NET Runtime
+- `windowsdesktop-runtime-*.zip` — Windows Desktop Runtime
+- `aspnetcore-runtime-*.zip` — ASP.NET Core Runtime
+- `dotnet-sdk-*.zip` — .NET SDK
 
-> **Note:** `DOTNET_ROOT` and `PATH` are applied immediately inside the script's session; other newly launched apps may pick up the updated user environment variables after signing out and back in.
+Es prüft jeweils die oberste Ordnerebene von `Downloads`, `Desktop` und dem Ordner, in dem das Skript liegt. Lege die offiziellen ZIP-Archive von Microsoft in einen dieser Ordner, bevor du das Skript startest. Es lädt selbst keine Dateien aus dem Internet herunter.
+
+## Verwendung
+
+1. Lade das passende offizielle .NET-ZIP-Archiv für Windows herunter und lege es in einen der oben genannten Ordner.
+2. Starte `dotnet-auto-noadmin.bat` per Doppelklick oder über die Eingabeaufforderung.
+3. Das Skript entpackt alle gefundenen unterstützten Archive nach `%USERPROFILE%\dotnet`.
+4. Es setzt `DOTNET_ROOT` und ergänzt den benutzerspezifischen `PATH`. Für die aktuelle Skriptsitzung werden die Umgebungsvariablen ebenfalls angepasst.
+5. Falls `%USERPROFILE%\dotnet\dotnet.exe` vorhanden ist, zeigt das Skript die installierten Runtimes mit `dotnet --list-runtimes` an.
+
+Bei einem Entpackfehler zeigt das Skript eine Warnung an und fährt mit weiteren Archiven fort. Schließe gegebenenfalls laufende Anwendungen, die Dateien im Zielordner verwenden, und starte das Skript erneut. Neue Programme übernehmen die dauerhaft gesetzten Umgebungsvariablen möglicherweise erst nach erneutem Anmelden.
