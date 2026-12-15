@@ -3,12 +3,22 @@ setlocal enabledelayedexpansion
 
 set "TARGET=%USERPROFILE%\dotnet"
 set "FOUND=0"
+set "SUCCEEDED=0"
+set "FAILED=0"
 
 echo ==========================================
 echo   .NET Auto-Installer (Ohne Admin)
 echo ==========================================
 echo Suche automatisch nach .NET ZIP-Dateien...
 echo.
+
+where tar >nul 2>&1
+if errorlevel 1 (
+    echo FEHLER: Das Windows-Tool tar wurde nicht gefunden.
+    echo Verwende eine aktuelle Windows-Version mit tar-Unterstuetzung.
+    pause
+    exit /b 1
+)
 
 if not exist "%TARGET%" (
     mkdir "%TARGET%" 2>nul
@@ -35,18 +45,20 @@ if "%FOUND%"=="0" (
     exit /b 1
 )
 
+if "%SUCCEEDED%"=="0" (
+    echo.
+    echo FEHLER: Keine der %FOUND% gefundenen ZIP-Datei(en) konnte entpackt werden.
+    pause
+    exit /b 1
+)
+
 echo.
 echo Setze DOTNET_ROOT und PATH fuer den Benutzer...
-setx DOTNET_ROOT "%TARGET%" >nul
-
-for /f "tokens=2*" %%A in ('reg query "HKCU\Environment" /v Path 2^>nul') do set "USER_PATH=%%B"
-if not defined USER_PATH (
-    setx PATH "%TARGET%" >nul
-) else (
-    echo !USER_PATH! | find /i "%TARGET%" >nul
-    if errorlevel 1 (
-        setx PATH "!USER_PATH!;%TARGET%" >nul
-    )
+powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; try { $target = $env:TARGET; $userPath = [Environment]::GetEnvironmentVariable('Path', 'User'); $normalizedTarget = $target.TrimEnd([char]92); $entries = @($userPath -split ';' | Where-Object { $_ -and $_.Trim().TrimEnd([char]92) -ine $normalizedTarget }); [Environment]::SetEnvironmentVariable('DOTNET_ROOT', $target, 'User'); [Environment]::SetEnvironmentVariable('Path', (@($target) + $entries) -join ';', 'User') } catch { Write-Error $_; exit 1 }"
+if errorlevel 1 (
+    echo FEHLER: DOTNET_ROOT oder der benutzerspezifische PATH konnte nicht gespeichert werden.
+    pause
+    exit /b 1
 )
 
 set "DOTNET_ROOT=%TARGET%"
@@ -56,18 +68,27 @@ echo.
 echo Installierte Runtimes:
 if exist "%TARGET%\dotnet.exe" (
     "%TARGET%\dotnet.exe" --list-runtimes
+    echo.
+    echo Installierte SDKs:
+    "%TARGET%\dotnet.exe" --list-sdks
 ) else (
     echo Hinweis: dotnet.exe nicht gefunden.
 )
 
 echo.
-echo Fertig! (%FOUND% ZIP-Datei(en) verarbeitet.)
+if not "%FAILED%"=="0" (
+    echo WARNUNG: %SUCCEEDED% ZIP-Datei(en) entpackt, %FAILED% fehlgeschlagen.
+    pause
+    exit /b 1
+)
+
+echo Fertig! (%SUCCEEDED% ZIP-Datei(en) erfolgreich entpackt.)
 pause
 exit /b 0
 
 :scan_dir
 set "DIR=%~1"
-if "%DIR:~-1%"=="\" set "DIR=%DIR:~0,-1%"
+if "%DIR:~-1%"=="\" if not "%DIR:~1,2%"==":\" set "DIR=%DIR:~0,-1%"
 if not exist "%DIR%" exit /b 0
 
 for %%F in ("%DIR%\dotnet-runtime-*.zip" "%DIR%\windowsdesktop-runtime-*.zip" "%DIR%\aspnetcore-runtime-*.zip" "%DIR%\dotnet-sdk-*.zip") do (
@@ -78,7 +99,10 @@ for %%F in ("%DIR%\dotnet-runtime-*.zip" "%DIR%\windowsdesktop-runtime-*.zip" "%
         echo     Entpacke nach %TARGET%...
         tar -xf "%%~fF" -C "%TARGET%"
         if errorlevel 1 (
+            set /a FAILED+=1
             echo     WARNUNG: Fehler beim Entpacken ^(ggf. laufende App vorher schliessen^).
+        ) else (
+            set /a SUCCEEDED+=1
         )
     )
 )

@@ -1,6 +1,6 @@
 # .NET Auto-Installer (ohne Administratorrechte)
 
-`dotnet-auto-noadmin.bat` ist ein Windows-Batchskript, das bereits heruntergeladene .NET-ZIP-Archive automatisch im Benutzerverzeichnis `%USERPROFILE%\dotnet` entpackt. Es benötigt keine Administratorrechte.
+`dotnet-auto-noadmin.bat` ist ein Windows-Batchskript, das bereits heruntergeladene .NET-ZIP-Archive automatisch im Benutzerverzeichnis `%USERPROFILE%\dotnet` entpackt. Es benötigt keine Administratorrechte und lädt selbst keine Dateien aus dem Internet herunter.
 
 ## Unterstützte Archive
 
@@ -11,14 +11,14 @@ Das Skript sucht nach folgenden ZIP-Dateien:
 - `aspnetcore-runtime-*.zip` — ASP.NET Core Runtime
 - `dotnet-sdk-*.zip` — .NET SDK
 
-Es prüft jeweils die oberste Ordnerebene von `Downloads`, `Desktop` und dem Ordner, in dem das Skript liegt. Lege die offiziellen ZIP-Archive von Microsoft in einen dieser Ordner, bevor du das Skript startest. Es lädt selbst keine Dateien aus dem Internet herunter.
+Es prüft jeweils die oberste Ordnerebene von `Downloads`, `Desktop` und dem Ordner, in dem das Skript liegt. Lege offizielle .NET-ZIP-Archive für Windows in einen dieser Ordner, bevor du das Skript startest. Zum Entpacken muss das Windows-Tool `tar` verfügbar sein.
 
 ## Verwendung
 
-1. Lade das passende offizielle .NET-ZIP-Archiv für Windows herunter und lege es in einen der oben genannten Ordner.
+1. Lade das passende offizielle .NET-ZIP-Archiv herunter und lege es in einen der oben genannten Ordner.
 2. Starte `dotnet-auto-noadmin.bat` per Doppelklick oder über die Eingabeaufforderung.
 3. Das Skript entpackt alle gefundenen unterstützten Archive nach `%USERPROFILE%\dotnet`.
-4. Es setzt `DOTNET_ROOT` und ergänzt den benutzerspezifischen `PATH`. Für die aktuelle Skriptsitzung werden die Umgebungsvariablen ebenfalls angepasst.
-5. Falls `%USERPROFILE%\dotnet\dotnet.exe` vorhanden ist, zeigt das Skript die installierten Runtimes mit `dotnet --list-runtimes` an.
+4. Es setzt `DOTNET_ROOT` und ergänzt den benutzerspezifischen `PATH`, ohne den bestehenden PATH mit `setx` neu zu schreiben. Für die aktuelle Skriptsitzung werden die Umgebungsvariablen ebenfalls angepasst.
+5. Falls `%USERPROFILE%\dotnet\dotnet.exe` vorhanden ist, zeigt das Skript die installierten Runtimes (`--list-runtimes`) und SDKs (`--list-sdks`) an.
 
-Bei einem Entpackfehler zeigt das Skript eine Warnung an und fährt mit weiteren Archiven fort. Schließe gegebenenfalls laufende Anwendungen, die Dateien im Zielordner verwenden, und starte das Skript erneut. Neue Programme übernehmen die dauerhaft gesetzten Umgebungsvariablen möglicherweise erst nach erneutem Anmelden.
+Das Skript meldet Entpackfehler und gibt bei fehlgeschlagenen Archiven einen Fehlercode zurück. Schließe gegebenenfalls laufende Anwendungen, die Dateien im Zielordner verwenden, und starte das Skript erneut. Neue Programme übernehmen die dauerhaft gesetzten Umgebungsvariablen möglicherweise erst nach erneutem Anmelden.
