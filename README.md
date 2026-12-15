@@ -11,7 +11,7 @@ Das Skript sucht nach folgenden ZIP-Dateien:
 - `aspnetcore-runtime-*.zip` — ASP.NET Core Runtime
 - `dotnet-sdk-*.zip` — .NET SDK
 
-Es prüft jeweils die oberste Ordnerebene von `Downloads`, `Desktop` und dem Ordner, in dem das Skript liegt. Lege offizielle .NET-ZIP-Archive für Windows in einen dieser Ordner, bevor du das Skript startest. Zum Entpacken muss das Windows-Tool `tar` verfügbar sein.
+Es prüft jeweils die oberste Ordnerebene von `Downloads`, `Desktop` und dem Ordner, in dem das Skript liegt. Lege offizielle .NET-ZIP-Archive für Windows in einen dieser Ordner, bevor du das Skript startest. Zum Entpacken muss `tar` und zum Speichern der Benutzervariablen PowerShell verfügbar sein; beides ist auf aktuellen Windows-Versionen normalerweise vorhanden.
 
 ## Verwendung
 
